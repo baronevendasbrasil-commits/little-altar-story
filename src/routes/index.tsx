@@ -29,6 +29,7 @@ import {
 import jesus from "@/assets/boneco-jesus.asset.json";
 import duo from "@/assets/jesus-maria.asset.json";
 import album from "@/assets/album-fe.asset.json";
+import guilherme from "@/assets/guilherme.png.asset.json";
 import { campaign, donorCountLabel, formatMoney, progressPercent, rewardFor } from "@/lib/campaign";
 import { demonstrationSupporters, supporters } from "@/lib/supporters";
 import { DonationNotifications, SupportFeed } from "@/components/support-feed";
@@ -188,8 +189,8 @@ function CampaignPage() {
             <div className="min-w-0">
               <div className="hope-visual">
                 <img
-                  src={jesus.url}
-                  alt="Bonequinho de Jesus, uma das lembranças da campanha solidária"
+                  src={guilherme.url}
+                  alt="Guilherme desenhando com uma canetinha, com as mãos enfaixadas"
                   fetchPriority="high"
                 />
                 <div className="photo-shade" />
