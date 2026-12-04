@@ -1,5 +1,9 @@
 # Campanha solidária
 
+- [x] Utmify: script de origem instalado uma única vez; CDN real respondeu HTTP 200 e preservou UTMs. Bloqueios em Portugal, localização desconhecida, GPC e recusa verificados no navegador; política e opção de desativar adicionadas; lint e testes passaram.
+- [x] Utmify: família confirmou que a KoalaPag já está conectada para enviar vendas; nenhum segundo envio de pagamentos foi adicionado.
+- [ ] Utmify: validar recebimento de um Pix aprovado e sua atribuição no painel após publicação; depende de pagamento autorizado e acesso/evidência da Utmify. O checkout personalizado ainda não repassa UTMs na criação KoalaPag; falta documentação dos campos aceitos para associar a origem ao pedido, sem inventar parâmetros.
+
 - [x] Corrigir geração de QR Code após mudança da adquirente Pix: aceitar validade ausente/inválida sem descartar o código; criação com e sem brinde e consulta de status verificadas, copia e cola e celular conferidos, sem efetuar pagamento.
 
 - [x] Montar a página única com história, arrecadação, contribuição e transparência.

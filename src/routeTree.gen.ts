@@ -10,11 +10,17 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as PrivacidadeRouteImport } from './routes/privacidade'
 import { Route as ApiPublicKoalapagRouteImport } from './routes/api/public/koalapag'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacidadeRoute = PrivacidadeRouteImport.update({
+  id: '/privacidade',
+  path: '/privacidade',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicKoalapagRoute = ApiPublicKoalapagRouteImport.update({
@@ -25,27 +31,31 @@ const ApiPublicKoalapagRoute = ApiPublicKoalapagRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/privacidade': typeof PrivacidadeRoute
   '/api/public/koalapag': typeof ApiPublicKoalapagRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/privacidade': typeof PrivacidadeRoute
   '/api/public/koalapag': typeof ApiPublicKoalapagRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/privacidade': typeof PrivacidadeRoute
   '/api/public/koalapag': typeof ApiPublicKoalapagRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/api/public/koalapag'
+  fullPaths: '/' | '/privacidade' | '/api/public/koalapag'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/api/public/koalapag'
-  id: '__root__' | '/' | '/api/public/koalapag'
+  to: '/' | '/privacidade' | '/api/public/koalapag'
+  id: '__root__' | '/' | '/privacidade' | '/api/public/koalapag'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  PrivacidadeRoute: typeof PrivacidadeRoute
   ApiPublicKoalapagRoute: typeof ApiPublicKoalapagRoute
 }
 
@@ -56,6 +66,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacidade': {
+      id: '/privacidade'
+      path: '/privacidade'
+      fullPath: '/privacidade'
+      preLoaderRoute: typeof PrivacidadeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/koalapag': {
@@ -70,6 +87,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  PrivacidadeRoute: PrivacidadeRoute,
   ApiPublicKoalapagRoute: ApiPublicKoalapagRoute,
 }
 export const routeTree = rootRouteImport

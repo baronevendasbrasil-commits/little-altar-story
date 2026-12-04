@@ -12,6 +12,8 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { installUtmify } from "../lib/utmify";
+import { onConsentChange, readChoice } from "../lib/consent";
 
 function NotFoundComponent() {
   return (
@@ -129,11 +131,24 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  useEffect(() => {
+    void installUtmify();
+    return onConsentChange(() => {
+      if (readChoice() === "denied") {
+        window.location.reload();
+      }
+    });
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
+      <div className="container-campaign py-6 pb-24 text-center text-xs text-muted-foreground">
+        <Link to="/privacidade" className="underline">
+          Privacidade e rastreamento
+        </Link>
+      </div>
     </QueryClientProvider>
   );
 }

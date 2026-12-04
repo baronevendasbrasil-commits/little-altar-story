@@ -63,6 +63,8 @@ them unused.
 
 ## Payments
 
+- Load the uploaded Utmify UTMs tag once after hydration and a fail-closed advertising region/privacy check; the attribution tag is not proof of a paid sale and must not replace authenticated payment confirmation.
+
 - Keep guest checkout in a focused dialog and use server functions for charge creation and status checks, so payment credentials never enter the browser.
 - Keep orders and delivery details private; public totals and opted-in names come only from the narrow aggregate RPC.
 - Verify per-order capability hashes before reading payment details and confirm provider id, amount and Pix method through the authenticated provider API; webhook bodies are never payment evidence.
