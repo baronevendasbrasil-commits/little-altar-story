@@ -30,7 +30,7 @@ import jesus from "@/assets/boneco-jesus.asset.json";
 import duo from "@/assets/jesus-maria.asset.json";
 import album from "@/assets/album-fe.asset.json";
 import { campaign, donorCountLabel, formatMoney, progressPercent, rewardFor } from "@/lib/campaign";
-import { supporters } from "@/lib/supporters";
+import { demonstrationSupporters, supporters } from "@/lib/supporters";
 import { DonationNotifications, SupportFeed } from "@/components/support-feed";
 
 export const Route = createFileRoute("/")({
@@ -340,7 +340,7 @@ function CampaignPage() {
               <p className="text-center text-[10px] text-muted-foreground mt-2.5">
                 Compartilhar também é uma forma de ajudar.
               </p>
-              <SupportFeed list={supporters} />
+              <SupportFeed list={demonstrationSupporters} />
             </aside>
           </div>
         </div>

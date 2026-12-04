@@ -49,16 +49,21 @@ describe("Mural de apoio", () => {
     );
     expect(demonstrationSupporters.length).toBe(4);
   });
-  it("mostra as frases no mural e nenhuma sem valor confirmado", () => {
-    expect(supporters.length).toBe(8);
-    for (const person of supporters) {
-      expect(person.name.trim().length).toBeGreaterThan(1);
+  it("mostra no mural só quem tem frase autorizada", () => {
+    expect(demonstrationSupporters.length).toBe(4);
+    for (const person of demonstrationSupporters) {
+      expect(person.message).not.toBeNull();
       expect(person.amount).toBeNull();
     }
-    expect(hasConfirmedAmount(supporters)).toBe(false);
+  });
+  it("mantém os quatro nomes da família só nos avisos, sem frase", () => {
+    const muralNames = demonstrationSupporters.map((person: Supporter) => person.name);
     for (const person of familySupporters) {
       expect(person.message).toBeNull();
+      expect(muralNames).not.toContain(person.name);
     }
+    expect(supporters.length).toBe(8);
+    expect(hasConfirmedAmount(supporters)).toBe(false);
   });
   it("não avisa doação quando ainda não há ninguém confirmado", () => {
     expect(supporterAt(0, [])).toBeNull();
