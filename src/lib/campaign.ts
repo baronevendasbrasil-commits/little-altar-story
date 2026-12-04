@@ -1,0 +1,35 @@
+export const campaign = {
+  goal: 50_000,
+  raised: 8500,
+  confirmedDonors: null,
+  amounts: [10, 20, 30, 50, 60, 100],
+};
+
+export function formatMoney(amount: number): string {
+  return new Intl.NumberFormat("pt-BR", {
+    style: "currency",
+    currency: "BRL",
+    minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
+    maximumFractionDigits: 2,
+  }).format(amount);
+}
+
+export function rewardFor(amount: number): string {
+  if (amount >= 100) {
+    return "Bonequinhos de Jesus e Maria + Álbum da Fé";
+  }
+  if (amount >= 60) {
+    return "Bonequinhos de Jesus e Maria";
+  }
+  if (amount >= 30) {
+    return "Bonequinho de Jesus";
+  }
+  return "Seu gesto de solidariedade";
+}
+
+export function progressPercent(raised: number, goal: number): number {
+  if (goal <= 0) {
+    return 0;
+  }
+  return Math.min(100, Math.max(0, Math.round((raised / goal) * 100)));
+}

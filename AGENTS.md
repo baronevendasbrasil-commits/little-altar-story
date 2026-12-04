@@ -1,4 +1,5 @@
 <!-- LOVABLE:BEGIN -->
+
 > [!IMPORTANT]
 > This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
 > published git history — force pushing, or rebasing/amending/squashing commits
@@ -27,6 +28,7 @@ use the editor.
   `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
+
 <!-- LOVABLE:END -->
 
 ## Linting
@@ -52,3 +54,9 @@ belong to this project, so change one only when the user asks for a different
 standard. Only Oxlint loads `tools/oxlint/`, `@cloudflare/oxlint-config`,
 `@oxlint/plugins` and `oxlint-tsgolint`, so keep them even when a tool reports
 them unused.
+
+## Campaign structure
+
+- Keep the campaign as one scrolling index page with in-page navigation because the requested experience is a single fundraising landing page.
+- Keep amounts and reward thresholds in the browser-safe campaign module, with tests; payment integration must later calculate and confirm them on the server.
+- Do not record or simulate donations in the visual draft; only confirmed payment data may populate the donor feed.
