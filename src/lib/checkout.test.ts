@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { checkoutSchema, confirmedPayment, providerInfoSchema, validCpf } from "./checkout";
+import {
+  checkoutSchema,
+  confirmedPayment,
+  futurePixExpiry,
+  providerInfoSchema,
+  validCpf,
+  verifiedPaymentStatus,
+} from "./checkout";
 
 const customer = {
   name: "Pessoa Teste",
@@ -20,6 +27,44 @@ const address = {
 const base = { customer, publicSupport: false, requestId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" };
 
 describe("Checkout Pix", () => {
+  it("mantém PENDING da consulta autenticada apesar do vencimento inconsistente observado", () => {
+    const info = providerInfoSchema.parse({
+      success: true,
+      data: {
+        id: "1fdc2594d5534d2982edeb3c3cf12050",
+        amount: 30,
+        payment_method: "pix",
+        status: "PENDING",
+      },
+    });
+    expect(
+      futurePixExpiry("2026-12-04T20:05:10.546115+00:00", Date.parse("2026-12-04T20:09:58Z")),
+    ).toBeNull();
+    expect(verifiedPaymentStatus(info, info.id, 3000)).toBe("PENDING");
+  });
+  it("só usa EXPIRED quando a KoalaPag confirma esse status", () => {
+    expect(
+      verifiedPaymentStatus(
+        { id: "abc", amount: 3000, payment_method: "pix", status: "EXPIRED" },
+        "abc",
+        3000,
+      ),
+    ).toBe("EXPIRED");
+  });
+  it("recusa confirmação com id ou valor diferentes", () => {
+    const info = providerInfoSchema.parse({
+      success: true,
+      data: { id: "abc", amount: 30, payment_method: "pix", status: "PAID" },
+    });
+    expect(() => verifiedPaymentStatus(info, "outro", 3000)).toThrow();
+    expect(() => verifiedPaymentStatus(info, "abc", 30)).toThrow();
+  });
+  it("só disponibiliza uma data de validade futura e válida", () => {
+    const now = Date.parse("2026-12-04T20:09:58Z");
+    expect(futurePixExpiry("2026-12-05T20:09:58Z", now)).toBe("2026-12-05T20:09:58Z");
+    expect(futurePixExpiry("2026-12-04T20:09:58Z", now)).toBeNull();
+    expect(futurePixExpiry("inválida", now)).toBeNull();
+  });
   it("converte a resposta real da consulta de R$ 30 em 3000 centavos", () => {
     const info = providerInfoSchema.parse({
       success: true,

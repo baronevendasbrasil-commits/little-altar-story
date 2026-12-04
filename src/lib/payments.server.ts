@@ -1,7 +1,12 @@
 import { createServerOnlyFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { checkoutSchema, confirmedPayment, paymentSchema, providerInfoSchema } from "./checkout";
+import {
+  checkoutSchema,
+  paymentSchema,
+  providerInfoSchema,
+  verifiedPaymentStatus,
+} from "./checkout";
 import type { CheckoutData, CheckoutResult } from "./checkout";
 import { rewardFor } from "./campaign";
 
@@ -173,15 +178,7 @@ export const refreshPayment = createServerOnlyFn(
         await requestKoala(`/v1/payment-transaction/info/${encodeURIComponent(order.provider_id)}`)
       ).json(),
     );
-    if (payment.id !== order.provider_id || payment.amount !== order.amount_cents) {
-      throw new Error("A confirmação do pagamento não corresponde ao pedido.");
-    }
-    const status =
-      confirmedPayment(payment, order.provider_id, order.amount_cents)
-        ? "PAID"
-        : payment.status === "PENDING" && Date.parse(order.expires_at) <= Date.now()
-          ? "EXPIRED"
-          : payment.status;
+    const status = verifiedPaymentStatus(payment, order.provider_id, order.amount_cents);
     const updated = await supabaseAdmin.rpc("confirm_campaign_payment", {
       p_order_id: order.id,
       p_provider_id: order.provider_id,

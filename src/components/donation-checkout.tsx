@@ -15,7 +15,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { addressSchema, customerSchema, maskCpf, paymentLabel } from "@/lib/checkout";
+import {
+  addressSchema,
+  customerSchema,
+  futurePixExpiry,
+  maskCpf,
+  paymentLabel,
+} from "@/lib/checkout";
 import type { CheckoutInput, CheckoutResult } from "@/lib/checkout";
 import { startPayment, checkPayment } from "@/lib/payments.functions";
 import { campaign, formatMoney, rewardFor } from "@/lib/campaign";
@@ -87,6 +93,7 @@ export function DonationCheckout({
   const [payment, setPayment] = useState<CheckoutResult | null>(null);
   const [qr, setQr] = useState("");
   const [copied, setCopied] = useState(false);
+  const [expiry, setExpiry] = useState<string | null>(null);
   const requestId = useRef<string | null>(null);
   const create = useServerFn(startPayment);
   const check = useServerFn(checkPayment);
@@ -101,6 +108,7 @@ export function DonationCheckout({
   useEffect(() => {
     let cancelled = false;
     if (payment !== null) {
+      setExpiry(futurePixExpiry(payment.expiresAt, Date.now()));
       void toDataURL(payment.code, { width: 240, margin: 2, errorCorrectionLevel: "M" })
         .then((url) => {
           if (!cancelled) {
@@ -117,7 +125,7 @@ export function DonationCheckout({
     return () => {
       cancelled = true;
     };
-  }, [payment?.code]);
+  }, [payment?.code, payment?.expiresAt]);
 
   useEffect(() => {
     let active = true;
@@ -148,7 +156,7 @@ export function DonationCheckout({
           .finally(() => {
             running = false;
           });
-      }, 8000);
+      }, 30_000);
     }
     return () => {
       active = false;
@@ -428,7 +436,9 @@ export function DonationCheckout({
                   />
                 )}
                 <p className="text-xs text-muted-foreground">
-                  Válido até {new Date(payment.expiresAt).toLocaleString("pt-BR")}
+                  {expiry === null
+                    ? "Confira a validade da cobrança no aplicativo do seu banco."
+                    : `Válido até ${new Date(expiry).toLocaleString("pt-BR")}`}
                 </p>
                 <label className="text-left text-xs grid gap-2">
                   Código Pix copia e cola

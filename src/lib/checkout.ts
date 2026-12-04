@@ -149,6 +149,24 @@ export function confirmedPayment(
   );
 }
 
+export function verifiedPaymentStatus(
+  payment: z.infer<typeof paymentSchema>,
+  id: string,
+  cents: number,
+): PaymentStatus {
+  if (payment.id !== id || payment.amount !== cents) {
+    throw new Error("A confirmação do pagamento não corresponde ao pedido.");
+  }
+  // The provider's authenticated status is authoritative. Its expiry timestamp
+  // has been observed equal to creation time even while the charge is PENDING.
+  return payment.status;
+}
+
+export function futurePixExpiry(expiresAt: string, now: number): string | null {
+  const timestamp = Date.parse(expiresAt);
+  return Number.isFinite(timestamp) && timestamp > now ? expiresAt : null;
+}
+
 export function paymentLabel(status: PaymentStatus): string {
   if (status === "PAID") {
     return "Pagamento aprovado";

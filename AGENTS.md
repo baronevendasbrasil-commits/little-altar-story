@@ -69,3 +69,4 @@ them unused.
 - Keep CPF transient and send it only to the payment provider; do not persist it in application orders.
 - Reuse the checkout request capability for idempotency and never repeat a charge creation after an ambiguous provider response.
 - Normalize the live KoalaPag info response's BRL amount to cents at the boundary; the observed response differs from its docs, so keep this conversion covered by a concrete test.
+- Use the authenticated KoalaPag status for expiration, never infer EXPIRED from its timestamp; observed pending charges carry creation-time expiry, so show a deadline only when it is in the future.

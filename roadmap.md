@@ -16,4 +16,6 @@
 - [x] KoalaPag: criar cobrança Pix no servidor e mostrar QR Code, copia e cola e status; testado sem efetuar pagamento.
 - [x] KoalaPag: webhook protegido e consulta autenticada confirmam o pagamento sem duplicar a arrecadação.
 - [ ] Verificar aprovação real e entrega do webhook no domínio publicado: depende de publicação e pagamento de um Pix.
-- [ ] Validade Pix: a KoalaPag devolveu vencimento imediato apesar de expires_in_days=1; aguarda correção no serviço de pagamentos antes de receber doações.
+- [x] Corrigir a marcação indevida de Pix expirado: usar o status autenticado da KoalaPag e não a data inconsistente; novo Pix permaneceu pendente após consultas na página.
+- [x] Espaçar consultas de Pix para 30 segundos: teste real sem avisos de limite de consultas da KoalaPag.
+- [ ] Validar aceitação do QR Code pelo banco e pagamento aprovado: a KoalaPag ainda retorna data de validade igual à criação; depende de conferência no banco e pagamento autorizado.
