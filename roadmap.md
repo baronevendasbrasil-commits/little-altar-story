@@ -1,5 +1,7 @@
 # Campanha solidária
 
+- [ ] Corrigir geração de QR Code após mudança da adquirente Pix da KoalaPag e verificar nova cobrança na página.
+
 - [x] Montar a página única com história, arrecadação, contribuição e transparência.
 - [x] Aplicar as três fotos às lembranças e ao álbum.
 - [x] Verificar valores, recompensas, navegação e visual em celular.
