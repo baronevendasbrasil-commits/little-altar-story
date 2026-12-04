@@ -115,6 +115,24 @@ export const paymentSchema = z.object({
   ]),
 });
 export type PaymentStatus = z.infer<typeof paymentSchema>["status"];
+// The new acquirer can return a year-0001 placeholder instead of a deadline.
+// Expiration is optional metadata; a valid Pix must remain usable without it.
+export const providerCreationSchema = z.object({
+  success: z.literal(true),
+  data: paymentSchema.extend({
+    amount: z.number().nonnegative(),
+    pix: z.object({
+      qr_code: z.string().min(20).max(4096),
+      expiration_date: z
+        .string()
+        .nullish()
+        .transform((value) => {
+          const parsed = z.iso.datetime({ offset: true }).safeParse(value);
+          return parsed.success ? parsed.data : null;
+        }),
+    }),
+  }),
+});
 // The live info endpoint wraps data and returns BRL (observed on a R$30
 // charge), despite the docs labelling this field as cents. Normalize at I/O.
 export const providerInfoSchema = z
@@ -131,7 +149,7 @@ export const providerInfoSchema = z
 export type CheckoutResult = {
   token: string;
   code: string;
-  expiresAt: string;
+  expiresAt: string | null;
   status: PaymentStatus;
   amount: number;
 };
@@ -162,7 +180,10 @@ export function verifiedPaymentStatus(
   return payment.status;
 }
 
-export function futurePixExpiry(expiresAt: string, now: number): string | null {
+export function futurePixExpiry(expiresAt: string | null, now: number): string | null {
+  if (expiresAt === null) {
+    return null;
+  }
   const timestamp = Date.parse(expiresAt);
   return Number.isFinite(timestamp) && timestamp > now ? expiresAt : null;
 }

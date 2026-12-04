@@ -1,25 +1,14 @@
 import { createServerOnlyFn } from "@tanstack/react-start";
-import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import {
   checkoutSchema,
   paymentSchema,
+  providerCreationSchema,
   providerInfoSchema,
   verifiedPaymentStatus,
 } from "./checkout";
 import type { CheckoutData, CheckoutResult } from "./checkout";
 import { rewardFor } from "./campaign";
-
-const creationSchema = z.object({
-  success: z.literal(true),
-  data: paymentSchema.extend({
-    amount: z.number().nonnegative(),
-    pix: z.object({
-      qr_code: z.string().min(20).max(4096),
-      expiration_date: z.iso.datetime({ offset: true }),
-    }),
-  }),
-});
 
 export const hashToken = createServerOnlyFn(async (token: string): Promise<string> => {
   const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
@@ -73,7 +62,7 @@ export const createPayment = createServerOnlyFn(
     }
     if (previous.data !== null) {
       const saved = previous.data;
-      if (saved.pix_code === null || saved.expires_at === null) {
+      if (saved.pix_code === null) {
         throw new Error("Seu pedido está em processamento. Aguarde antes de tentar novamente.");
       }
       return {
@@ -126,7 +115,7 @@ export const createPayment = createServerOnlyFn(
       postback_url: `https://todosporguilherme.site/api/public/koalapag?token=${encodeURIComponent(webhookToken)}`,
       metadata: { checkout_url: "https://todosporguilherme.site/" },
     };
-    const result = creationSchema.safeParse(
+    const result = providerCreationSchema.safeParse(
       await (await requestKoala("/v1/payment-transaction/create", JSON.stringify(payload))).json(),
     );
     if (!result.success) {
@@ -170,7 +159,7 @@ export const refreshPayment = createServerOnlyFn(
       throw new Error("Pedido não encontrado.");
     }
     const order = lookup.data;
-    if (order.provider_id === null || order.pix_code === null || order.expires_at === null) {
+    if (order.provider_id === null || order.pix_code === null) {
       throw new Error("O Pix ainda está sendo preparado.");
     }
     const payment = providerInfoSchema.parse(

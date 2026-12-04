@@ -70,3 +70,4 @@ them unused.
 - Reuse the checkout request capability for idempotency and never repeat a charge creation after an ambiguous provider response.
 - Normalize the live KoalaPag info response's BRL amount to cents at the boundary; the observed response differs from its docs, so keep this conversion covered by a concrete test.
 - Use the authenticated KoalaPag status for expiration, never infer EXPIRED from its timestamp; observed pending charges carry creation-time expiry, so show a deadline only when it is in the future.
+- Treat Pix expiration as nullable metadata across creation, saved-order retrieval and status/webhook checks; the acquirer's missing or invalid deadline must not discard a valid QR code or prevent payment verification.

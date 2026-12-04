@@ -3,6 +3,7 @@ import {
   checkoutSchema,
   confirmedPayment,
   futurePixExpiry,
+  providerCreationSchema,
   providerInfoSchema,
   validCpf,
   verifiedPaymentStatus,
@@ -27,6 +28,60 @@ const address = {
 const base = { customer, publicSupport: false, requestId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" };
 
 describe("Checkout Pix", () => {
+  const creation = {
+    success: true,
+    data: {
+      id: "6f9c0382a3d34aae936c129639230014",
+      amount: 3000,
+      payment_method: "pix",
+      status: "PENDING",
+      pix: {
+        qr_code:
+          "00020126850014br.gov.bcb.pix2563pix.onlyup.com.br/qr/v3/at/8b5f3f4a-0b04-44f3-b88e-1c534d8f33925204000053039865802BR5922W._G._C._DE_SOUZA_LTDA6008OIAPOQUE62070503***630410B0",
+        expiration_date: "0001-01-01T00:00:00",
+      },
+    },
+  };
+  it("preserva o Pix real da nova adquirente sem inventar uma validade", () => {
+    const parsed = providerCreationSchema.parse(creation);
+    expect(parsed.data.pix.qr_code).toBe(creation.data.pix.qr_code);
+    expect(parsed.data.amount).toBe(3000);
+    expect(parsed.data.status).toBe("PENDING");
+    expect(parsed.data.pix.expiration_date).toBeNull();
+    expect(
+      futurePixExpiry(parsed.data.pix.expiration_date, Date.parse("2026-12-04T20:47:25Z")),
+    ).toBeNull();
+  });
+  it("aceita Pix sem prazo informado e preserva prazos ISO com fuso horário", () => {
+    for (const pix of [
+      { qr_code: creation.data.pix.qr_code },
+      { qr_code: creation.data.pix.qr_code, expiration_date: null },
+    ]) {
+      expect(
+        providerCreationSchema.parse({ ...creation, data: { ...creation.data, pix } }).data.pix
+          .expiration_date,
+      ).toBeNull();
+    }
+    const pix = { ...creation.data.pix, expiration_date: "2026-12-05T20:47:25+00:00" };
+    expect(
+      providerCreationSchema.parse({ ...creation, data: { ...creation.data, pix } }).data.pix
+        .expiration_date,
+    ).toBe("2026-12-05T20:47:25+00:00");
+  });
+  it("continua recusando criação sem código Pix ou de outro método", () => {
+    expect(
+      providerCreationSchema.safeParse({
+        ...creation,
+        data: { ...creation.data, pix: { ...creation.data.pix, qr_code: "" } },
+      }).success,
+    ).toBe(false);
+    expect(
+      providerCreationSchema.safeParse({
+        ...creation,
+        data: { ...creation.data, payment_method: "card" },
+      }).success,
+    ).toBe(false);
+  });
   it("mantém PENDING da consulta autenticada apesar do vencimento inconsistente observado", () => {
     const info = providerInfoSchema.parse({
       success: true,

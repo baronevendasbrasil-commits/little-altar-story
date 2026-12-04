@@ -1,6 +1,6 @@
 # Campanha solidária
 
-- [ ] Corrigir geração de QR Code após mudança da adquirente Pix da KoalaPag e verificar nova cobrança na página.
+- [x] Corrigir geração de QR Code após mudança da adquirente Pix: aceitar validade ausente/inválida sem descartar o código; criação com e sem brinde e consulta de status verificadas, copia e cola e celular conferidos, sem efetuar pagamento.
 
 - [x] Montar a página única com história, arrecadação, contribuição e transparência.
 - [x] Aplicar as três fotos às lembranças e ao álbum.
@@ -20,4 +20,4 @@
 - [ ] Verificar aprovação real e entrega do webhook no domínio publicado: depende de publicação e pagamento de um Pix.
 - [x] Corrigir a marcação indevida de Pix expirado: usar o status autenticado da KoalaPag e não a data inconsistente; novo Pix permaneceu pendente após consultas na página.
 - [x] Espaçar consultas de Pix para 30 segundos: teste real sem avisos de limite de consultas da KoalaPag.
-- [ ] Validar aceitação do QR Code pelo banco e pagamento aprovado: a KoalaPag ainda retorna data de validade igual à criação; depende de conferência no banco e pagamento autorizado.
+- [ ] Validar aceitação do QR Code pelo banco e pagamento aprovado: a nova adquirente retorna validade não informada (ano 0001); depende de conferência no banco e pagamento autorizado.
