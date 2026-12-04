@@ -9,3 +9,9 @@
 - [x] Foto autorizada do Guilherme: enviada pela família e usada na abertura da página.
 - [ ] Mural de apoio: valores dos quatro nomes da família, se a família autorizar.
 - [ ] Conferir o número de 1.750 pessoas contra o total real quando os pagamentos abrirem.
+- [ ] Publicar a página para o domínio todosporguilherme.site abrir.
+- [ ] KoalaPag: cadastrar as chaves de API (public key e secret key).
+- [ ] KoalaPag: formulário com nome, CPF, e-mail e celular com DDD, com máscara e validação.
+- [ ] KoalaPag: endereço de entrega só quando o valor der direito a brinde (acima de R$ 30).
+- [ ] KoalaPag: criar cobrança Pix no servidor e mostrar QR Code, copia e cola e status.
+- [ ] KoalaPag: webhook que confirma o pagamento e registra a doação no banco.
