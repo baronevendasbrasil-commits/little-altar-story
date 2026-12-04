@@ -58,5 +58,14 @@ them unused.
 ## Campaign structure
 
 - Keep the campaign as one scrolling index page with in-page navigation because the requested experience is a single fundraising landing page.
-- Keep amounts and reward thresholds in the browser-safe campaign module, with tests; payment integration must later calculate and confirm them on the server.
+- Keep amounts and reward thresholds in browser-safe modules with tests; checkout validates them server-side before creating a charge.
 - Do not record or simulate donations in the visual draft; only confirmed payment data may populate the donor feed.
+
+## Payments
+
+- Keep guest checkout in a focused dialog and use server functions for charge creation and status checks, so payment credentials never enter the browser.
+- Keep orders and delivery details private; public totals and opted-in names come only from the narrow aggregate RPC.
+- Verify per-order capability hashes before reading payment details and confirm provider id, amount and Pix method through the authenticated provider API; webhook bodies are never payment evidence.
+- Keep CPF transient and send it only to the payment provider; do not persist it in application orders.
+- Reuse the checkout request capability for idempotency and never repeat a charge creation after an ambiguous provider response.
+- Normalize the live KoalaPag info response's BRL amount to cents at the boundary; the observed response differs from its docs, so keep this conversion covered by a concrete test.

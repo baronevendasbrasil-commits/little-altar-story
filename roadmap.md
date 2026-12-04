@@ -8,10 +8,12 @@
 - [x] Informar no final que mais de 1.750 pessoas já doaram.
 - [x] Foto autorizada do Guilherme: enviada pela família e usada na abertura da página.
 - [ ] Mural de apoio: valores dos quatro nomes da família, se a família autorizar.
-- [ ] Conferir o número de 1.750 pessoas contra o total real quando os pagamentos abrirem.
+- [ ] Conferir os 1.750 doadores externos: aguarda comprovantes da família; o total Pix confirmado é calculado separadamente.
 - [ ] Publicar a página para o domínio todosporguilherme.site abrir.
 - [x] KoalaPag: conectar as chaves de API com autenticação Basic (pública como login, secreta como senha).
-- [ ] KoalaPag: formulário com nome, CPF, e-mail e celular com DDD, com máscara e validação.
-- [ ] KoalaPag: endereço de entrega só quando o valor der direito a brinde (acima de R$ 30).
-- [ ] KoalaPag: criar cobrança Pix no servidor e mostrar QR Code, copia e cola e status.
-- [ ] KoalaPag: webhook que confirma o pagamento e registra a doação no banco.
+- [x] KoalaPag: formulário com nome, CPF, e-mail e celular com DDD, com máscara e validação.
+- [x] KoalaPag: endereço de entrega somente para brindes, a partir de R$ 30 inclusive.
+- [x] KoalaPag: criar cobrança Pix no servidor e mostrar QR Code, copia e cola e status; testado sem efetuar pagamento.
+- [x] KoalaPag: webhook protegido e consulta autenticada confirmam o pagamento sem duplicar a arrecadação.
+- [ ] Verificar aprovação real e entrega do webhook no domínio publicado: depende de publicação e pagamento de um Pix.
+- [ ] Validade Pix: a KoalaPag devolveu vencimento imediato apesar de expires_in_days=1; aguarda correção no serviço de pagamentos antes de receber doações.

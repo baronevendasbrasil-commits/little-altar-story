@@ -1,0 +1,1 @@
+REVOKE ALL ON public.campaign_orders FROM anon, authenticated; GRANT ALL ON public.campaign_orders TO service_role; ALTER TABLE public.campaign_orders ENABLE ROW LEVEL SECURITY;

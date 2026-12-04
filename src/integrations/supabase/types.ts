@@ -14,13 +14,85 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      campaign_orders: {
+        Row: {
+          access_hash: string
+          amount_cents: number
+          confirmed: boolean
+          created_at: string
+          customer_email: string
+          customer_name: string
+          customer_phone: string
+          delivery: Json | null
+          expires_at: string | null
+          id: string
+          pix_code: string | null
+          provider_id: string | null
+          public_support: boolean
+          request_id: string
+          status: string
+          updated_at: string
+          webhook_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          access_hash: string
+          amount_cents: number
+          confirmed?: boolean
+          created_at?: string
+          customer_email: string
+          customer_name: string
+          customer_phone: string
+          delivery?: Json | null
+          expires_at?: string | null
+          id?: string
+          pix_code?: string | null
+          provider_id?: string | null
+          public_support?: boolean
+          request_id: string
+          status?: string
+          updated_at?: string
+          webhook_hash: string
+        }
+        Update: {
+          access_hash?: string
+          amount_cents?: number
+          confirmed?: boolean
+          created_at?: string
+          customer_email?: string
+          customer_name?: string
+          customer_phone?: string
+          delivery?: Json | null
+          expires_at?: string | null
+          id?: string
+          pix_code?: string | null
+          provider_id?: string | null
+          public_support?: boolean
+          request_id?: string
+          status?: string
+          updated_at?: string
+          webhook_hash?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      campaign_payment_summary: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      confirm_campaign_payment: {
+        Args: {
+          p_amount_cents: number
+          p_order_id: string
+          p_provider_id: string
+          p_status: string
+        }
+        Returns: string
+      }
     }
     Enums: {
       [_ in never]: never

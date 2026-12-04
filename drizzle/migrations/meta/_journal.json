@@ -1,5 +1,27 @@
 {
   "version": "7",
   "dialect": "postgresql",
-  "entries": []
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1796414042585,
+      "tag": "0000_campaign_pix_orders",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796414314394,
+      "tag": "0001_atomic_campaign_payment_confirmation",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796414860343,
+      "tag": "0002_restrict_campaign_order_permissions",
+      "breakpoints": true
+    }
+  ]
 }

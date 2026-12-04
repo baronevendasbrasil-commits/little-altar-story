@@ -1,5 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { DonationCheckout } from "@/components/donation-checkout";
+import { paymentSummaryOptions } from "@/lib/payment-summary";
 import {
   ArrowRight,
   Heart,
@@ -35,6 +38,7 @@ import { demonstrationSupporters, supporters } from "@/lib/supporters";
 import { DonationNotifications, SupportFeed } from "@/components/support-feed";
 
 export const Route = createFileRoute("/")({
+  loader: ({ context }) => context.queryClient.ensureQueryData(paymentSummaryOptions),
   head: () => ({
     meta: [
       { title: "Todos pelo Guilherme · Uma corrente de amor" },
@@ -49,6 +53,8 @@ export const Route = createFileRoute("/")({
         content:
           "Cada gesto leva mais cuidado e esperança ao Guilherme e sua família. Conheça a campanha e as lembranças de fé.",
       },
+      { property: "og:image", content: guilherme.url },
+      { name: "twitter:image", content: guilherme.url },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -94,7 +100,9 @@ function CampaignPage() {
   const [copied, setCopied] = useState(false);
   const [shareUrl, setShareUrl] = useState("");
   const [error, setError] = useState("");
-  const percentage = progressPercent(campaign.raised, campaign.goal);
+  const { data: payments } = useSuspenseQuery(paymentSummaryOptions);
+  const raised = campaign.raised + payments.raisedCents / 100;
+  const percentage = progressPercent(raised, campaign.goal);
 
   function selectAmount(value: number): void {
     setAmount(value);
@@ -103,8 +111,13 @@ function CampaignPage() {
   }
   function openDonation(): void {
     const selected = customAmount === "" ? amount : Number(customAmount.replace(",", "."));
-    if (!Number.isFinite(selected) || selected <= 0) {
-      setError("Escolha um valor maior que zero.");
+    if (
+      !Number.isFinite(selected) ||
+      selected <= 0 ||
+      selected > campaign.goal ||
+      Math.abs(selected * 100 - Math.round(selected * 100)) > 0.000001
+    ) {
+      setError("Escolha um valor entre R$ 0,01 e R$ 50.000, com até duas casas decimais.");
       return;
     }
     setAmount(selected);
@@ -264,8 +277,7 @@ function CampaignPage() {
                 <Heart className="text-primary" size={18} />
               </div>
               <p className="text-[35px] font-extrabold text-primary mt-3 leading-tight">
-                {formatMoney(campaign.raised)}
-                <span className="text-primary text-sm font-semibold ml-1">,00</span>
+                {formatMoney(raised)}
               </p>
               <p className="text-[11px] text-muted-foreground mt-1">
                 arrecadados de uma meta de <strong className="text-foreground">R$ 50.000,00</strong>
@@ -278,7 +290,8 @@ function CampaignPage() {
                 <span className="text-muted-foreground">Cada gesto conta</span>
               </div>
               <p className="text-[10px] text-muted-foreground mt-3">
-                Valor inicial informado. Atualização após confirmação dos pagamentos.
+                R$ 8.500 iniciais informados pela família +{" "}
+                {formatMoney(payments.raisedCents / 100)} confirmados por Pix nesta página.
               </p>
               <div className="border-t mt-5 pt-5">
                 <h2 className="font-bold text-[15px]">Qual será o seu gesto de amor?</h2>
@@ -333,7 +346,7 @@ function CampaignPage() {
                 <Heart size={17} /> FAZER MINHA DOAÇÃO <ArrowRight size={17} />
               </Button>
               <p className="flex justify-center items-center gap-1.5 text-[10px] text-muted-foreground mt-3">
-                <ShieldCheck size={12} /> Doações disponíveis em breve
+                <ShieldCheck size={12} /> Pagamento por Pix · KoalaPag
               </p>
               <Button variant="outline" onClick={openShare} className="w-full mt-5 h-10 text-xs">
                 <Share2 size={14} /> Compartilhar a campanha
@@ -341,7 +354,7 @@ function CampaignPage() {
               <p className="text-center text-[10px] text-muted-foreground mt-2.5">
                 Compartilhar também é uma forma de ajudar.
               </p>
-              <SupportFeed list={demonstrationSupporters} />
+              <SupportFeed list={[...payments.supporters, ...demonstrationSupporters]} />
             </aside>
           </div>
         </div>
@@ -555,6 +568,7 @@ function CampaignPage() {
           <p className="text-xs font-bold text-primary mt-5 flex items-center justify-center gap-2">
             <Users size={14} className="shrink-0" />
             {donorCountLabel(campaign.donorCount)}
+            <span className="font-normal text-muted-foreground">(informação da família)</span>
           </p>
         </section>
       </main>
@@ -583,40 +597,8 @@ function CampaignPage() {
           <Heart size={15} /> Quero ajudar
         </Button>
       </div>
-      <DonationNotifications list={supporters} />
-      <Dialog open={donationOpen} onOpenChange={setDonationOpen}>
-        <DialogContent className="max-w-sm rounded-lg w-[calc(100%-32px)]">
-          <DialogHeader>
-            <span className="brand-icon mb-3">
-              <Heart size={20} />
-            </span>
-            <DialogTitle>Seu gesto faz a diferença.</DialogTitle>
-            <DialogDescription>
-              A campanha está em preparação. Os pagamentos ainda não estão disponíveis.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="bg-secondary rounded-md p-4">
-            <p className="text-xs text-muted-foreground">Sua contribuição escolhida</p>
-            <p className="text-3xl text-primary font-extrabold mt-1">{formatMoney(amount)}</p>
-            <p className="text-xs mt-3 flex items-start gap-2">
-              <Sparkles size={15} className="text-gold shrink-0" />
-              {rewardFor(amount)}
-            </p>
-          </div>
-          <p className="text-xs leading-relaxed text-muted-foreground">
-            Nenhum valor foi cobrado e nenhuma doação foi registrada. As condições das lembranças e
-            do envio serão confirmadas antes da abertura das doações.
-          </p>
-          <Button
-            onClick={() => {
-              setDonationOpen(false);
-              openShare();
-            }}
-          >
-            <Share2 /> Compartilhar e ajudar agora
-          </Button>
-        </DialogContent>
-      </Dialog>
+      <DonationNotifications list={[...payments.supporters, ...supporters]} />
+      <DonationCheckout amount={amount} open={donationOpen} onOpenChange={setDonationOpen} />
       <Dialog open={shareOpen} onOpenChange={setShareOpen}>
         <DialogContent className="max-w-sm rounded-lg w-[calc(100%-32px)]">
           <DialogHeader>
