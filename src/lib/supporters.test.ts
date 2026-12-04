@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  demonstrationSupporters,
+  familySupporters,
   hasConfirmedAmount,
   supportMessageAt,
   supporterAt,
@@ -17,22 +19,46 @@ const people: Array<Supporter> = [
   { name: "Dona Marta", amount: 100, message: "De coração." },
 ];
 
+const authorizedMessages: Array<string> = [
+  "Que Deus abençoe o Guilherme e dê muita força para ele e toda sua família. Estamos em oração! ❤️",
+  "Toda criança merece viver com saúde e esperança. Que essa corrente de solidariedade alcance seu objetivo!",
+  "Que Jesus esteja sempre ao lado do Guilherme, trazendo força, proteção e dias melhores. 🙏",
+  "Minha contribuição é de coração. Desejo muita força para essa família nessa caminhada!",
+];
+
 describe("Mural de apoio", () => {
   it("traz os quatro nomes informados pela família", () => {
-    expect(supporters.map((person: Supporter) => person.name)).toEqual([
+    expect(familySupporters.map((person: Supporter) => person.name)).toEqual([
       "Gabriel",
       "Matheus",
       "Luana",
       "Roberta",
     ]);
   });
-  it("não mostra valor nem frase sem confirmação", () => {
+  it("traz os quatro nomes de demonstração na ordem informada", () => {
+    expect(demonstrationSupporters.map((person: Supporter) => person.name)).toEqual([
+      "Maria Eduarda",
+      "João Pedro",
+      "Ana Carolina",
+      "Carlos Henrique",
+    ]);
+  });
+  it("dá a cada demonstração a frase autorizada, uma para cada nome", () => {
+    expect(demonstrationSupporters.map((person: Supporter) => person.message)).toEqual(
+      authorizedMessages,
+    );
+    expect(demonstrationSupporters.length).toBe(4);
+  });
+  it("mostra as frases no mural e nenhuma sem valor confirmado", () => {
+    expect(supporters.length).toBe(8);
     for (const person of supporters) {
       expect(person.name.trim().length).toBeGreaterThan(1);
       expect(person.amount).toBeNull();
-      expect(person.message).toBeNull();
     }
     expect(hasConfirmedAmount(supporters)).toBe(false);
+    for (const person of familySupporters) {
+      expect(person.message).toBeNull();
+    }
   });
   it("não avisa doação quando ainda não há ninguém confirmado", () => {
     expect(supporterAt(0, [])).toBeNull();
@@ -49,10 +75,12 @@ describe("Mural de apoio", () => {
     expect(hasConfirmedAmount(people)).toBe(true);
   });
   it("diz faz parte dessa corrente quando não há valor", () => {
-    expect(supporterHeadline(people[1] ?? { name: "", amount: null, message: null }, "R$ 60"))
-      .toBe("Carlos Henrique faz parte dessa corrente");
-    expect(supporterHeadline(people[0] ?? { name: "", amount: null, message: null }, "R$ 30"))
-      .toBe("Ana Beatriz Souza doou R$ 30");
+    expect(
+      supporterHeadline(people[1] ?? { name: "", amount: null, message: null }, "R$ 60"),
+    ).toBe("Carlos Henrique faz parte dessa corrente");
+    expect(
+      supporterHeadline(people[0] ?? { name: "", amount: null, message: null }, "R$ 30"),
+    ).toBe("Ana Beatriz Souza doou R$ 30");
   });
   it("reaproveita as frases de apoio em ordem", () => {
     expect(supportMessageAt(0)).toBe(supportMessages[0]);

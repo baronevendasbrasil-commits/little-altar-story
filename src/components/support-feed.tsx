@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { ReactElement } from "react";
-import { Heart, Quote } from "lucide-react";
-import { formatMoney } from "@/lib/campaign";
+import { Heart, Quote, Users } from "lucide-react";
+import { campaign, donorCountLabel, formatMoney } from "@/lib/campaign";
 import {
   hasConfirmedAmount,
   supportMessageAt,
@@ -56,6 +56,10 @@ export function SupportFeed({ list }: FeedProps): ReactElement {
         {list.length === 1 ? "1 pessoa faz parte" : `${list.length} pessoas fazem parte`} dessa
         corrente
         {hasConfirmedAmount(list) ? ` · ${formatMoney(supporterTotal(list))}` : ""}
+      </p>
+      <p className="support-feed__donors">
+        <Users size={13} className="shrink-0" />
+        {donorCountLabel(campaign.donorCount)}
       </p>
     </div>
   );

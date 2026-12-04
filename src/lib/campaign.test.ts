@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { campaign, formatMoney, progressPercent, rewardFor } from "./campaign";
+import { campaign, donorCountLabel, formatMoney, progressPercent, rewardFor } from "./campaign";
 
 describe("Regras da campanha", () => {
   it("preserva os centavos do valor escolhido", () => {
@@ -29,5 +29,11 @@ describe("Regras da campanha", () => {
   });
   it("não inventa colaboradores confirmados", () => {
     expect(campaign.confirmedDonors).toBeNull();
+  });
+  it("informa mais de 1.750 pessoas doando", () => {
+    expect(campaign.donorCount).toBe(1750);
+    expect(donorCountLabel(campaign.donorCount)).toBe(
+      "Mais de 1.750 pessoas já fizeram sua doação",
+    );
   });
 });

@@ -29,7 +29,7 @@ import {
 import jesus from "@/assets/boneco-jesus.asset.json";
 import duo from "@/assets/jesus-maria.asset.json";
 import album from "@/assets/album-fe.asset.json";
-import { campaign, formatMoney, progressPercent, rewardFor } from "@/lib/campaign";
+import { campaign, donorCountLabel, formatMoney, progressPercent, rewardFor } from "@/lib/campaign";
 import { supporters } from "@/lib/supporters";
 import { DonationNotifications, SupportFeed } from "@/components/support-feed";
 
@@ -551,6 +551,10 @@ function CampaignPage() {
           <Button variant="donate" className="mt-6 px-7 h-12" onClick={openDonation}>
             <Heart size={17} /> AJUDAR O GUILHERME AGORA <ArrowRight size={16} />
           </Button>
+          <p className="text-xs font-bold text-primary mt-5 flex items-center justify-center gap-2">
+            <Users size={14} className="shrink-0" />
+            {donorCountLabel(campaign.donorCount)}
+          </p>
         </section>
       </main>
       <footer className="container-campaign pt-7">

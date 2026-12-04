@@ -2,6 +2,9 @@ export const campaign = {
   goal: 50_000,
   raised: 8500,
   confirmedDonors: null,
+  // Pessoas já alcançadas pela campanha, número informado pela família.
+  // Substituir pelo total confirmado quando os pagamentos estiverem abertos.
+  donorCount: 1750,
   amounts: [10, 20, 30, 50, 60, 100],
 };
 
@@ -32,4 +35,9 @@ export function progressPercent(raised: number, goal: number): number {
     return 0;
   }
   return Math.min(100, Math.max(0, Math.round((raised / goal) * 100)));
+}
+
+export function donorCountLabel(count: number): string {
+  const formatted = new Intl.NumberFormat("pt-BR").format(count);
+  return `Mais de ${formatted} pessoas já fizeram sua doação`;
 }

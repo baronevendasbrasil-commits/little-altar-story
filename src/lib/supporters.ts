@@ -6,11 +6,46 @@ export type Supporter = {
 
 // Nomes informados pela família como parte da corrente.
 // Valor e frase só entram quando a pessoa confirmar a doação e autorizar a mensagem.
-export const supporters: Array<Supporter> = [
+export const familySupporters: Array<Supporter> = [
   { name: "Gabriel", amount: null, message: null },
   { name: "Matheus", amount: null, message: null },
   { name: "Luana", amount: null, message: null },
   { name: "Roberta", amount: null, message: null },
+];
+
+// Nomes de demonstração informados pela família, cada um com a frase autorizada.
+// Valor continua nulo: nenhum valor inventado enquanto os pagamentos não confirmam.
+export const demonstrationSupporters: Array<Supporter> = [
+  {
+    name: "Maria Eduarda",
+    amount: null,
+    message:
+      "Que Deus abençoe o Guilherme e dê muita força para ele e toda sua família. Estamos em oração! ❤️",
+  },
+  {
+    name: "João Pedro",
+    amount: null,
+    message:
+      "Toda criança merece viver com saúde e esperança. Que essa corrente de solidariedade alcance seu objetivo!",
+  },
+  {
+    name: "Ana Carolina",
+    amount: null,
+    message:
+      "Que Jesus esteja sempre ao lado do Guilherme, trazendo força, proteção e dias melhores. 🙏",
+  },
+  {
+    name: "Carlos Henrique",
+    amount: null,
+    message:
+      "Minha contribuição é de coração. Desejo muita força para essa família nessa caminhada!",
+  },
+];
+
+// Lista mostrada no mural e nos avisos que sobem na tela.
+export const supporters: Array<Supporter> = [
+  ...demonstrationSupporters,
+  ...familySupporters,
 ];
 
 export const supportMessages: Array<string> = [
