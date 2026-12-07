@@ -13,6 +13,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { installUtmify } from "../lib/utmify";
+import { installMetaPixel, trackMetaPageView } from "../lib/meta-pixel";
 import { onConsentChange, readChoice } from "../lib/consent";
 
 function NotFoundComponent() {
@@ -131,14 +132,23 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const router = useRouter();
+
   useEffect(() => {
     void installUtmify();
-    return onConsentChange(() => {
+    void installMetaPixel();
+    const unsubscribeRouter = router.subscribe("onResolved", trackMetaPageView);
+    const unsubscribeConsent = onConsentChange(() => {
       if (readChoice() === "denied") {
         window.location.reload();
       }
     });
-  }, []);
+
+    return () => {
+      unsubscribeRouter();
+      unsubscribeConsent();
+    };
+  }, [router]);
 
   return (
     <QueryClientProvider client={queryClient}>
